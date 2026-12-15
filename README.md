@@ -141,6 +141,8 @@ Baza de date Recombee folosită permite 15.000 de item-uri (`ITEM_LIMIT` în `co
 | `domains` | set | `Domains` | domeniile, fără sufixul „Games” (ex. `Strategy`, `Family`) |
 | `popularity` | double | calculată | media bayesiană a ratingului; folosită pentru cold start și de booster-ul scenariului `homepage-hybrid` |
 
+[Link Database Recombee](https://admin.recombee.com/databases/unstb-gutadanalexandru/)
+
 ## Modelul utilizatorului
 
 Aplicația nu are o bază de date proprie: profilul și istoricul fiecărui utilizator stau în Recombee și sunt citite la fiecare recomandare.
