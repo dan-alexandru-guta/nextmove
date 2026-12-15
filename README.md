@@ -1,6 +1,6 @@
 # NextMove – sistem de recomandare pentru boardgames
 
-NextMove este o aplicație web în Flask care recomandă boardgames potrivite gusturilor utilizatorului și contextului în care joacă: numărul de jucători, timpul disponibil și complexitatea dorită. Recomandările combină similaritatea de conținut dintre jocuri, filtrarea colaborativă din [Recombee](https://www.recombee.com/) și popularitatea jocurilor.
+NextMove este o aplicație web în Flask care recomandă boardgames potrivite gusturilor utilizatorului și contextului în care joacă: numărul de jucători, timpul disponibil și complexitatea dorită. Recomandările combină similaritatea de conținut dintre jocuri, filtrarea colaborativă din [Recombee](https://www.recombee.com/) și popularitatea boardgames.
 
 Proiect realizat la disciplina **Sisteme de Recomandare** de GUȚĂ Dan-Alexandru și DOBRINOIU David.
 
