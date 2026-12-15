@@ -20,7 +20,7 @@ from recombee_api_client.api_requests import (
 )
 from recombee_api_client.exceptions import APIException
 
-from catalog import build_vectors, load_games
+from catalog import TASTE_PROFILES, build_vectors, load_games
 from scenarios import context_filter, request_params
 
 GAMES = load_games()
@@ -29,8 +29,11 @@ POS = {item_id: i for i, item_id in enumerate(GAMES.index)}
 _pop = GAMES["popularity"].to_numpy()
 POPULARITY = (_pop - _pop.min()) / (_pop.max() - _pop.min())
 
+VOTES = GAMES["users_rated"].to_numpy()
+
 LONG_TAIL_MAX_VOTES = 500  # jocurile cu mai putine voturi sunt "long tail"
 INTERACTION_WEIGHT = {"view": 0.3, "bookmark": 0.8}  # rating-ul vine cu valoarea lui din [-1, 1]
+MIN_LIKED_FOR_PROFILE = 3  # de la cate jocuri apreciate se poate stabili profilul de gust
 
 
 def weights(k):
@@ -48,6 +51,9 @@ def stars_to_recombee(stars):
 
 def base_title(name):
     return name.split(":")[0].strip().lower()
+
+
+TITLES = [base_title(name) for name in GAMES["name"]]
 
 
 class Recommender:
@@ -88,6 +94,28 @@ class Recommender:
 
     def add_bookmark(self, user_id, item_id):
         self.client.send(AddBookmark(user_id, item_id, cascade_create=True))
+
+    def update_taste_profile(self, user_id, new_item=None, new_weight=0.0):
+        """
+        Recalculeaza profilul de gust din jocurile apreciate (pondere pozitiva in istoric):
+        castiga profilul care se potriveste cu cele mai multe jocuri, ponderat cu interesul.
+        Intoarce noul profil daca s-a schimbat, altfel None.
+        """
+        item_weight = dict(self.history(user_id)["item_weight"])
+        if new_item and new_item not in item_weight:  # interactiunea abia trimisa poate lipsi din istoric
+            item_weight[new_item] = new_weight
+        liked = {item_id: w for item_id, w in item_weight.items() if w > 0}
+        if len(liked) < MIN_LIKED_FOR_PROFILE:
+            return None
+
+        scores = {name: sum(w for item_id, w in liked.items() if matches(GAMES.loc[item_id]))
+                  for name, matches in TASTE_PROFILES.items()}
+        best = max(scores, key=scores.get)
+        current = (self.get_user(user_id) or {}).get("taste_profile")
+        if scores[best] == 0 or best == current:
+            return None
+        self.client.send(SetUserValues(user_id, {"taste_profile": best}))
+        return best
 
     def history(self, user_id):
         """Interactiunile utilizatorului, citite din Recombee, si ponderea fiecarui joc in profil."""
@@ -185,18 +213,16 @@ class Recommender:
 
         picked, used_titles = [], set()
         for i in order:  # diversitate: o singura editie din aceeasi serie (ex. Pandemic: ...)
-            title = base_title(GAMES.iloc[i]["name"])
-            if title not in used_titles:
+            if TITLES[i] not in used_titles:
                 picked.append(i)
-                used_titles.add(title)
+                used_titles.add(TITLES[i])
             if len(picked) == n:
                 break
 
         # long tail: ultimul loc merge la cel mai bun joc mai putin cunoscut, daca nu e deja unul in lista
-        long_tail = [i for i in order if GAMES.iloc[i]["users_rated"] < LONG_TAIL_MAX_VOTES
-                     and base_title(GAMES.iloc[i]["name"]) not in used_titles]
-        if picked and long_tail and all(GAMES.iloc[i]["users_rated"] >= LONG_TAIL_MAX_VOTES for i in picked):
-            picked[-1] = long_tail[0]
+        long_tail = next((i for i in order if VOTES[i] < LONG_TAIL_MAX_VOTES and TITLES[i] not in used_titles), None)
+        if picked and long_tail is not None and all(VOTES[i] >= LONG_TAIL_MAX_VOTES for i in picked):
+            picked[-1] = long_tail
 
         liked_ids = [h for h, w in item_weight.items() if w > 0]
         results = []
@@ -218,12 +244,11 @@ class Recommender:
     def similar_content(self, item_id, n=6):
         i = POS[item_id]
         sims = VECTORS @ VECTORS[i]
-        out, used = [], {base_title(GAMES.iloc[i]["name"])}
+        out, used = [], {TITLES[i]}
         for j in np.argsort(-sims):
-            title = base_title(GAMES.iloc[j]["name"])
-            if title in used:
+            if TITLES[j] in used:
                 continue
-            used.add(title)
+            used.add(TITLES[j])
             game = GAMES.iloc[j].to_dict()
             game["similarity"] = round(float(sims[j]), 2)
             game["common"] = sorted(set(game["mechanics"]) & set(GAMES.iloc[i]["mechanics"]))[:3]

@@ -20,10 +20,10 @@ from recombee_api_client.api_requests import (
 )
 from recombee_api_client.exceptions import APIException
 
-from catalog import load_games
+from catalog import TASTE_PROFILES, load_games
 from config import get_client
 
-NUMAR_UTILIZATORI = 200
+NUMAR_UTILIZATORI = 50
 VIZUALIZARI_PE_UTILIZATOR = (15, 30)
 RANDOM_SEED = 42
 DEMO_USER_ID = "demo_user"
@@ -38,15 +38,16 @@ USER_PROPERTIES = {
     "synthetic": "boolean",
 }
 
-# profil -> (ce jocuri ii plac, jucatori, durata maxima, complexitate maxima)
-PROFILES = {
-    "cooperativ": (lambda g: "Cooperative Game" in g["mechanics"], 4, 90, 3.5),
-    "party": (lambda g: "Party" in g["domains"], 6, 30, 2.0),
-    "strategie": (lambda g: "Strategy" in g["domains"] and g["complexity"] >= 3, 3, 180, 5.0),
-    "familie": (lambda g: "Family" in g["domains"], 4, 60, 2.5),
-    "wargame": (lambda g: "Wargames" in g["domains"], 2, 240, 5.0),
-    "deck-building": (lambda g: any("Deck" in m for m in g["mechanics"]), 2, 60, 3.0),
-    "abstract": (lambda g: "Abstract" in g["domains"], 2, 45, 3.0),
+# profil -> preferintele utilizatorului (jucatori, durata maxima, complexitate maxima);
+# ce jocuri se potrivesc fiecarui profil este definit in catalog.TASTE_PROFILES
+PROFILE_PREFERENCES = {
+    "cooperativ": (4, 90, 3.5),
+    "party": (6, 30, 2.0),
+    "strategie": (3, 180, 5.0),
+    "familie": (4, 60, 2.5),
+    "wargame": (2, 240, 5.0),
+    "deck-building": (2, 60, 3.0),
+    "abstract": (2, 45, 3.0),
 }
 
 ADJECTIVES = ["Sneaky", "Lucky", "Brave", "Clever", "Sleepy", "Mighty", "Quiet", "Wild", "Happy", "Grumpy", "Swift", "Cosmic"]
@@ -83,8 +84,9 @@ def build_requests(games, rng):
 
     for i in range(1, NUMAR_UTILIZATORI + 1):
         user_id = f"user_{i:03d}"
-        profile = rng.choice(list(PROFILES))
-        profile_filter, players, max_time, max_cplx = PROFILES[profile]
+        profile = rng.choice(list(PROFILE_PREFERENCES))
+        players, max_time, max_cplx = PROFILE_PREFERENCES[profile]
+        profile_filter = TASTE_PROFILES[profile]
         requests.append(SetUserValues(user_id, {
             "username": random_username(rng, taken),
             "taste_profile": profile,

@@ -81,6 +81,17 @@ def recombee_values(row):
     }
 
 
+# Profilurile de gust: ce jocuri se potrivesc fiecarui profil
+TASTE_PROFILES = {
+    "cooperativ": lambda g: "Cooperative Game" in g["mechanics"],
+    "party": lambda g: "Party" in g["domains"],
+    "strategie": lambda g: "Strategy" in g["domains"] and g["complexity"] >= 3,
+    "familie": lambda g: "Family" in g["domains"],
+    "wargame": lambda g: "Wargames" in g["domains"],
+    "deck-building": lambda g: any("Deck" in m for m in g["mechanics"]),
+    "abstract": lambda g: "Abstract" in g["domains"],
+}
+
 ITEM_PROPERTIES = {
     "name": "string", "year": "int", "min_players": "int", "max_players": "int",
     "play_time": "int", "min_age": "int", "users_rated": "int", "rating": "double",
