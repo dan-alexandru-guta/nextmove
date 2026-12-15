@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}NextMove{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="{{ url_for('home') if session_user else url_for('login') }}">Next<span>Move</span></a>
+    {% if session_user %}
+    <nav>
+      <a href="{{ url_for('home') }}">Recomandări</a>
+      <a href="{{ url_for('catalog') }}">Catalog</a>
+      <a href="{{ url_for('profile') }}">Profil</a>
+    </nav>
+    <div class="who">{{ session_username }} · <a href="{{ url_for('logout') }}">Ieșire</a></div>
+    {% endif %}
+  </header>
+  <main>
+    {% for msg in get_flashed_messages() %}<div class="flash">{{ msg }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

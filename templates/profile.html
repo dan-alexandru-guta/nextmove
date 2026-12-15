@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Profilul tău</h1>
+<div class="profile">
+  <div class="panel">
+    <h2>Modelul utilizatorului</h2>
+    <p class="muted">Proprietăți salvate în Recombee (SetUserValues)</p>
+    <table>
+      <tr><th>userId</th><td>{{ user_id }}</td></tr>
+      {% for key in ["username", "taste_profile", "preferred_players", "max_play_time", "max_complexity", "synthetic"] %}
+      <tr><th>{{ key }}</th><td>{{ props.get(key) }}</td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  <div class="panel">
+    <h2>Interacțiuni</h2>
+    <p class="muted">Citite din Recombee la fiecare recomandare</p>
+    <table>
+      <tr><th>Vizualizări (AddDetailView)</th><td>{{ hist.views | length }}</td></tr>
+      <tr><th>Ratinguri (AddRating, 1–5 → [-1, 1])</th><td>{{ hist.ratings | length }}</td></tr>
+      <tr><th>Wishlist (AddBookmark)</th><td>{{ hist.bookmarks | length }}</td></tr>
+      <tr><th>Jocuri distincte (k)</th><td>{{ k }}</td></tr>
+      <tr><th>Ponderi: conținut / colaborativ / popularitate</th><td>{{ w[0] }} / {{ w[1] }} / {{ w[2] }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<h2>Istoric recent</h2>
+<table class="history">
+  <tr><th>Când</th><th>Tip</th><th>Joc</th><th>Stele</th></tr>
+  {% for kind, item_id, ts, stars in events %}
+  <tr><td>{{ ts | date }}</td><td>{{ kind }}</td><td><a href="{{ url_for('game', item_id=item_id) }}">{{ names[item_id] }}</a></td><td>{{ stars or '' }}</td></tr>
+  {% else %}
+  <tr><td colspan="4">Încă nicio interacțiune.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

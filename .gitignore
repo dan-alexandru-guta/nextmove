@@ -1,0 +1,13 @@
+# Date confidentiale
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Editor / sistem
+.vscode/
+.idea/
+.DS_Store

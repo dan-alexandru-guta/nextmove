@@ -1,0 +1,12 @@
+{% macro game_card(g, extra=None, tag=None) %}
+<a class="card" href="{{ url_for('game', item_id=g.id) }}">
+  <div class="cover" style="background: {{ g.id | cover }}">{{ g.name | initials }}</div>
+  <div class="card-body">
+    {% if tag %}<span class="tag">{{ tag }}</span>{% endif %}
+    <h3>{{ g.name }}</h3>
+    <p class="meta">{{ g.min_players }}–{{ g.max_players }} jucători · {{ g.play_time }} min</p>
+    <p class="meta">scor {{ '%.2f' | format(g.rating) }} · complexitate {{ '%.2f' | format(g.complexity) }}</p>
+    {% if extra %}<p class="extra">{{ extra }}</p>{% endif %}
+  </div>
+</a>
+{% endmacro %}

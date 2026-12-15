@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% from "_macros.html" import game_card %}
+{% block content %}
+<h1>Catalog</h1>
+<form class="search" method="get">
+  <input name="q" value="{{ q }}" placeholder="Caută după nume, ex. Pandemic">
+  <button class="button small" type="submit">Caută</button>
+</form>
+<div class="grid">
+  {% for g in games %}{{ game_card(g) }}{% else %}<p>Niciun joc găsit.</p>{% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import game_card %}
+{% block content %}
+<form class="context" method="get" action="{{ url_for('home') }}">
+  <select name="players">{% for p in range(1, 9) %}<option value="{{ p }}" {% if p == ctx.players %}selected{% endif %}>{{ p }} jucători</option>{% endfor %}</select>
+  <select name="max_time">{% for t in times %}<option value="{{ t }}" {% if t == ctx.max_time %}selected{% endif %}>max. {{ t }} min</option>{% endfor %}</select>
+  <select name="max_complexity">{% for c in [1.5, 2, 2.5, 3, 4, 5] %}<option value="{{ c }}" {% if c == ctx.max_complexity %}selected{% endif %}>complexitate ≤ {{ c }}</option>{% endfor %}</select>
+  <button class="button small" type="submit">Aplică</button>
+  <button class="button small ghost" type="submit" formmethod="post" formaction="{{ url_for('save_context') }}">Salvează ca preferință</button>
+</form>
+
+<div class="weights">
+  <div class="weights-text">
+    <strong>{{ meta.k }} interacțiuni</strong> · {{ meta.candidates }} jocuri respectă filtrul
+    {% if meta.k < 5 %}<span class="badge">cold start</span>{% endif %}
+    {% if not meta.cf_ok %}<span class="badge warn">Recombee indisponibil: doar conținut + popularitate</span>{% endif %}
+  </div>
+  <div class="bar">
+    {% if meta.alpha %}<span class="seg content" style="width: {{ meta.alpha * 100 }}%">conținut {{ (meta.alpha * 100) | round | int }}%</span>{% endif %}
+    {% if meta.beta %}<span class="seg cf" style="width: {{ meta.beta * 100 }}%">colaborativ {{ (meta.beta * 100) | round | int }}%</span>{% endif %}
+    {% if meta.gamma %}<span class="seg pop" style="width: {{ meta.gamma * 100 }}%">popularitate {{ (meta.gamma * 100) | round | int }}%</span>{% endif %}
+  </div>
+</div>
+
+<h1>Alese pentru tine</h1>
+<div class="grid">
+  {% for g in recs %}
+    {{ game_card(g, "De ce: " ~ g.reason, "Descoperire" if g.long_tail else None) }}
+  {% else %}
+    <p>Niciun joc nu respectă filtrul. Încearcă alt număr de jucători sau mai mult timp.</p>
+  {% endfor %}
+</div>
+{% endblock %}

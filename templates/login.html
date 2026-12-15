@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Găsește jocul potrivit pentru masa ta</h1>
+  <p>Alege un utilizator generat pentru demonstrație sau creează un cont nou.</p>
+  <a class="button" href="{{ url_for('onboarding') }}">Creează cont nou</a>
+</section>
+
+<h2>Utilizatori existenți</h2>
+<div class="user-grid">
+  {% for u in users %}
+  <form method="post" action="{{ url_for('do_login') }}">
+    <input type="hidden" name="user_id" value="{{ u.userId }}">
+    <button class="user-card" type="submit">
+      <strong>{{ u.username or u.userId }}</strong>
+      <span>{{ u.userId }} · profil: {{ u.taste_profile or '-' }}</span>
+    </button>
+  </form>
+  {% endfor %}
+</div>
+{% endblock %}

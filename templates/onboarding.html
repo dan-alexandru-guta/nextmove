@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Cont nou</h1>
+<p class="lead">Patru întrebări rapide, ca să avem de unde porni recomandările.</p>
+
+<form method="post" class="quiz">
+  <div class="quiz-row">
+    <label>Nume utilizator
+      <input name="username" placeholder="ex. MeepleFan" required>
+    </label>
+    <label>1. Cu câți jucători joci de obicei?
+      <select name="players">{% for p in range(1, 9) %}<option value="{{ p }}" {% if p == 4 %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+    </label>
+    <label>2. Cât timp ai pentru un joc?
+      <select name="max_time">{% for t in times %}<option value="{{ t }}" {% if t == 60 %}selected{% endif %}>max. {{ t }} min</option>{% endfor %}</select>
+    </label>
+    <label>3. Cât de complex poate fi? (1–5)
+      <select name="max_complexity">{% for c in [1.5, 2, 2.5, 3, 4, 5] %}<option value="{{ c }}" {% if c == 2.5 %}selected{% endif %}>≤ {{ c }}</option>{% endfor %}</select>
+    </label>
+  </div>
+
+  <label class="beginner">
+    <input type="checkbox" name="beginner" value="1" id="beginner">
+    <span><strong>Sunt nou în boardgames</strong><br>
+    Nu cunosc încă niciun joc. Vreau recomandări ușor de învățat (complexitate cel mult 2), bine cotate de comunitate.</span>
+  </label>
+
+  <div class="pick-section">
+  <h2>4. Alege 3 jocuri pe care le cunoști și îți plac</h2>
+  <div class="pick-grid">
+    {% for g in games %}
+    <label class="pick">
+      <input type="checkbox" name="liked" value="{{ g.id }}">
+      <span class="cover small" style="background: {{ g.id | cover }}">{{ g.name | initials }}</span>
+      <span>{{ g.name }}</span>
+    </label>
+    {% endfor %}
+  </div>
+  </div>
+  <button class="button" type="submit">Vezi recomandările</button>
+</form>
+{% endblock %}

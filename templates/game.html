@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import game_card %}
+{% block title %}{{ game.name }} · NextMove{% endblock %}
+{% block content %}
+<section class="game-head">
+  <div class="cover big" style="background: {{ game.id | cover }}">{{ game.name | initials }}</div>
+  <div>
+    <h1>{{ game.name }} <small>({{ game.year }})</small></h1>
+    <p class="meta">{{ game.min_players }}–{{ game.max_players }} jucători · {{ game.play_time }} min · {{ game.min_age }}+ ani</p>
+    <p class="meta">Rating BGG {{ '%.2f' | format(game.rating) }} din {{ game.users_rated }} voturi · complexitate {{ '%.2f' | format(game.complexity) }} / 5</p>
+    <div class="chips">
+      {% for d in game.domains %}<span class="chip domain">{{ d }}</span>{% endfor %}
+      {% for m in game.mechanics %}<span class="chip">{{ m }}</span>{% endfor %}
+    </div>
+    <div class="actions">
+      <form method="post" action="{{ url_for('rate', item_id=game.id) }}" class="stars">
+        Notează:
+        {% for s in range(1, 6) %}<button name="stars" value="{{ s }}" type="submit">{{ s }}★</button>{% endfor %}
+      </form>
+      <form method="post" action="{{ url_for('bookmark', item_id=game.id) }}">
+        <button class="button small ghost" type="submit">+ Wishlist</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<h2>Asemănătoare ca mecanici <small>(conținut, similaritate cosinus)</small></h2>
+<div class="grid">
+  {% for g in similar %}{{ game_card(g, "Comun: " ~ (g.common | join(", ") or "domeniu și complexitate") ~ " · similaritate " ~ g.similarity) }}{% endfor %}
+</div>
+
+<h2>Jucătorii care l-au apreciat au mai jucat <small>(colaborativ, Recombee)</small></h2>
+{% if collaborative is none %}
+  <p class="muted">Recombee nu a răspuns, așa că lipsește partea colaborativă.</p>
+{% elif not collaborative %}
+  <p class="muted">Încă nu sunt destule interacțiuni pentru acest joc.</p>
+{% else %}
+<div class="grid">{% for g in collaborative %}{{ game_card(g) }}{% endfor %}</div>
+{% endif %}
+{% endblock %}
